@@ -5,12 +5,15 @@
  * bridge's actions (mcp__overtime__*) and `guide`, which reads Overtime's own guides (the skills and their notes,
  * .md files inside one folder) and nothing else. No shell, no file tools.
  */
-import { copyFileSync, mkdirSync, readFileSync, existsSync, readdirSync, realpathSync, renameSync, statSync, unlinkSync, writeFileSync } from "node:fs";
-import { basename, dirname, extname, join, relative, sep } from "node:path";
+import { mkdirSync, readFileSync, existsSync, readdirSync, realpathSync, renameSync, statSync, unlinkSync, writeFileSync } from "node:fs";
+import { dirname, join, relative, sep } from "node:path";
 import { Type } from "typebox";
 import { fileURLToPath } from "node:url";
+import * as piApp from "@earendil-works/pi-coding-agent";
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
+import * as piTui from "@earendil-works/pi-tui";
 import { getCapabilities, Image, Text } from "@earendil-works/pi-tui";
+import { fetchLink, findInText, MOST_ATTACHED, MOST_LINKS, MOST_PICTURE, MOST_TYPED, photoKind, pictureName, picturesOnPage, readPicture, type OnPage } from "./pictures.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = dirname(HERE);
@@ -23,7 +26,7 @@ const GUIDE = "guide";
 const GUIDES = process.env.TALLCEDAR_GUIDES ?? "";   // the skills repository's top folder
 const MOST = 64 * 1024;
 const PHOTOS = process.env.TALLCEDAR_PHOTOS ?? "";   // where a photo the player gives is copied to
-const MOST_PHOTO = 10 * 1024 * 1024;
+const PARAGRAPH_KEY = "alt+k";                        // pi 1.11 and 1.12 give it nothing
 // The terminal's own folder in Overtime's: agent/ (pi's settings and its key file), ready.json, ask.txt.
 const HOME = process.env.OT24_APP_DIR ? join(process.env.OT24_APP_DIR, "terminal") : "";
 const READY = HOME && join(HOME, "ready.json");      // read by Overtime: service, model, sees pictures. Never a key.
@@ -94,12 +97,65 @@ export function money(n: number): string {
 	return n >= 0.01 ? `$${n.toFixed(2)}` : n > 0 ? `$${n.toFixed(4)}` : "$0";
 }
 
-/** The kind of picture by its first bytes, not by its name. */
-function photoKind(b: Buffer): string {
-	if (b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return "image/png";
-	if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return "image/jpeg";
-	if (b.toString("latin1", 0, 4) === "RIFF" && b.toString("latin1", 8, 12) === "WEBP") return "image/webp";
-	return "";
+/** A count of tokens, short, the way pi writes it. */
+function count(n: number): string {
+	return n < 1000 ? `${n}` : n < 10000 ? `${(n / 1000).toFixed(1)}k` : n < 1000000 ? `${Math.round(n / 1000)}k` : `${(n / 1000000).toFixed(1)}M`;
+}
+
+/** Tokens and money of this talk, from the usage pi keeps with every answer. A price pi does not know is "unknown". */
+export function spent(entries: any[], model?: any): { tokens: string; cost: string } {
+	let read = 0, wrote = 0, known = 0, unpriced = false, any = false;
+	for (const e of entries ?? []) {
+		const u = e?.type === "message" && (e.message?.role === "assistant" || e.message?.role === "toolResult") ? e.message.usage : e?.usage;
+		if (!u) continue;
+		const r = (u.input || 0) + (u.cacheRead || 0) + (u.cacheWrite || 0), w = u.output || 0;
+		if (!r && !w) continue;
+		any = true;
+		read += r;
+		wrote += w;
+		if (u.cost?.total > 0) known += u.cost.total;
+		else unpriced = true;
+	}
+	if (!any && model && !(model.cost?.input > 0 || model.cost?.output > 0)) unpriced = true;
+	const cost = !unpriced ? money(known) : known > 0 ? `${money(known)} + unknown` : "unknown";
+	return { tokens: `${count(read)} in, ${count(wrote)} out`, cost };
+}
+
+/** The lines without the paragraph the cursor is in (lines between empty ones), and where the cursor goes. */
+export function cutParagraph(lines: string[], at: number): { lines: string[]; line: number } {
+	const full = (i: number) => !!lines[i]?.trim();
+	let i = at;
+	while (i > 0 && !full(i)) i--;                         // on an empty line: the paragraph above, else the one below
+	while (i < lines.length - 1 && !full(i)) i++;
+	if (!full(i)) return { lines: [""], line: 0 };
+	let from = i, to = i + 1;
+	while (full(from - 1)) from--;
+	while (full(to)) to++;
+	while (to < lines.length && !full(to)) to++;
+	if (to === lines.length) while (from > 0 && !full(from - 1)) from--;
+	const left = [...lines.slice(0, from), ...lines.slice(to)];
+	return { lines: left.length ? left : [""], line: Math.min(from, Math.max(0, left.length - 1)) };
+}
+
+/** pi's input line, with one key more. Looked up and not imported by name: without it the terminal still starts. */
+const BaseEditor: any = (piApp as any).CustomEditor;
+export const ParagraphEditor: any = BaseEditor && class extends BaseEditor {
+	handleInput(data: string): void {
+		const me: any = this;
+		if (!(piTui as any).matchesKey(data, PARAGRAPH_KEY) || !me.getText()) return super.handleInput(data);
+		me.pushUndoSnapshot?.();                           // pi's undo brings the paragraph back
+		const cut = cutParagraph(me.state.lines, me.state.cursorLine);
+		me.state.lines = cut.lines;
+		me.state.cursorLine = cut.line;
+		me.setCursorCol(cut.line === cut.lines.length - 1 ? cut.lines[cut.line].length : 0);
+		me.onChange?.(me.getText());
+		me.tui.requestRender();
+	}
+};
+
+/** Keeps a picture's copy where Overtime's actions find it by its name. */
+function keep(name: string, bytes: Buffer, folder = PHOTOS): void {
+	if (folder) { mkdirSync(folder, { recursive: true }); writeFileSync(join(folder, name), bytes); }
 }
 
 /** Copies the photo the player named and returns it for the model. Throws one plain sentence. Exported for the tests. */
@@ -108,12 +164,11 @@ export function takePhoto(typed: string, folder = PHOTOS): { name: string; data:
 	if (!m) throw new Error('Give the photo\'s path, for example: /photo "C:\\Pictures\\logo.png" put it on the ice');
 	const [, path, words = ""] = m;
 	if (!existsSync(path) || !statSync(path).isFile()) throw new Error(`There is no photo at ${path}`);
-	if (statSync(path).size > MOST_PHOTO) throw new Error("That photo is bigger than 10 MB. Save a smaller copy first.");
+	if (statSync(path).size > MOST_PICTURE) throw new Error("That photo is bigger than 10 MB. Save a smaller copy first.");
 	const bytes = readFileSync(path), mimeType = photoKind(bytes);
 	if (!mimeType) throw new Error("That file is not a PNG, JPG or WebP picture.");
-	const name = basename(path, extname(path)).replace(/[^A-Za-z0-9_-]+/g, "-").slice(0, 40).replace(/^-+|-+$/g, "") || "photo";
-	const file = `${name}.${mimeType.split("/")[1].replace("jpeg", "jpg")}`;
-	if (folder) { mkdirSync(folder, { recursive: true }); copyFileSync(path, join(folder, file)); }
+	const file = pictureName(path, mimeType);
+	keep(file, bytes, folder);
 	return { name: file, data: bytes.toString("base64"), mimeType, words };
 }
 
@@ -237,6 +292,8 @@ function greeting(firstTime = false): string[] {
 		"  /photo    use a photo of yours",
 		"  /drafts   show what I have drafted for you",
 		"",
+		"Drop a picture on this window, paste one (alt+v) or paste a link to it.",
+		"",
 		"I read and I draft. Only you apply a change, in Overtime. /help shows more.",
 	];
 }
@@ -282,8 +339,17 @@ function putInLine(ctx: ExtensionContext, text: string): void {
 }
 
 export default function (pi: ExtensionAPI) {
-	// This talk: what it cost, and how the AI's last run went (for /test and Overtime's note that it works).
+	// The question Overtime wrote: a link in it was not typed by the player, so it is not opened.
+	let prepared = "";
+
+	// This talk: how the AI's last run went (for /test and Overtime's note that it works).
 	const talk = { cost: 0, failed: "", usedOvertime: false, testing: false, model: "" };
+
+	/** Tokens and money of this talk, from pi's saved answers; without them, the money counted here. */
+	const soFar = (ctx: ExtensionContext, m: any): { tokens: string; cost: string } => {
+		const entries = (ctx as any).sessionManager?.getEntries?.();
+		return entries ? spent(entries, m) : { tokens: "", cost: money(talk.cost) };
+	};
 
 	/** True when a question can be sent. Otherwise says what to do: pi's own error names files and is long. */
 	const signedIn = (ctx: ExtensionContext): boolean => {
@@ -297,7 +363,8 @@ export default function (pi: ExtensionAPI) {
 	pi.on("session_start", async (_event, ctx: ExtensionContext) => {
 		talk.model = ctx.model?.id ?? "";
 		if (!ctx.hasUI) return;
-		const ask = takeAsk();
+		if (ctx.mode === "tui" && ParagraphEditor) ctx.ui.setEditorComponent?.((tui, theme, keys) => new ParagraphEditor(tui, theme, keys));
+		const ask = prepared = takeAsk();
 		if (ask) {
 			putInLine(ctx, ask);
 			setTimeout(() => {      // pi may draw its input line after this event: put the question in again if the line is still empty
@@ -312,8 +379,8 @@ export default function (pi: ExtensionAPI) {
 		ctx.ui.setFooter((_tui, theme) => ({
 			render(width: number): string[] {
 				const m: any = chosen(ctx), used = ctx.getContextUsage()?.percent;
-				const cost = talk.cost > 0 ? `   this talk: ${money(talk.cost)}` : "";
-				const line = m ? `AI: ${m.name ?? m.id}${used ? `   memory used: ${Math.round(used)}%` : ""}${cost}   /model changes it` : "No AI yet. Type /login to choose one and sign in.";
+				const s = soFar(ctx, m);
+				const line = m ? `tokens: ${s.tokens}   cost: ${s.cost}   AI: ${m.name ?? m.id}${used ? `   memory used: ${Math.round(used)}%` : ""}   /model changes it` : "No AI yet. Type /login to choose one and sign in.";
 				return [theme.fg("muted", line.slice(0, Math.max(0, width - 1)))];
 			},
 			invalidate() {},
@@ -385,7 +452,7 @@ export default function (pi: ExtensionAPI) {
 		}
 	});
 
-	// Each answer: its cost, and a failed one said in one sentence (a wrong key, no internet, no money left).
+	// Each answer: a failed one said in one sentence (a wrong key, no internet, no money left).
 	pi.on("message_end", async (event: any, ctx) => {
 		const m = event?.message;
 		if (!m || m.role !== "assistant") return;
@@ -396,6 +463,117 @@ export default function (pi: ExtensionAPI) {
 
 	pi.on("tool_execution_end", async (event: any) => {
 		if (String(event?.toolName ?? "").startsWith(BRIDGE) && !event.isError) talk.usedOvertime = true;
+	});
+
+	/** Pictures are about to go: true to send them, false to send the words only, null to send nothing. */
+	const withPictures = async (ctx: ExtensionContext): Promise<boolean | null> => {
+		const m: any = chosen(ctx);
+		if (!m || m.input?.includes("image")) return true;
+		const name = m.name ?? m.id;
+		if (!ctx.hasUI) return false;
+		const rank = (x: any) => (x.provider === m.provider ? 0 : 2) + (/flash/i.test(x.id) ? 0 : 1);
+		const other: any = ((ctx as any).modelRegistry?.getAvailable?.() ?? [])
+			.filter((x: any) => x.input?.includes("image")).sort((a: any, b: any) => rank(a) - rank(b))[0];
+		const change = other && `Switch to ${other.name ?? other.id} (${other.provider}) and send`;
+		const words = "Send the words only", no = "Do not send";
+		const said = await ctx.ui.select(`${name} cannot see pictures.${other ? "" : " No model that can is set up here: /login or /model."}`,
+			[...(change ? [change] : []), words, no]);
+		if (said === words) return false;
+		if (!change || said !== change) return null;
+		if (await pi.setModel(other)) return true;
+		ctx.ui.notify(`${other.name ?? other.id} could not be chosen. Pick another with /model.`, "warning");
+		return null;
+	};
+
+	/** The pictures the player picks from one page's list. */
+	const pick = async (ctx: ExtensionContext, list: OnPage[], most: number): Promise<OnPage[]> => {
+		const chosenOnes: OnPage[] = [], done = "No more, go on";
+		while (chosenOnes.length < most) {
+			const left = list.filter((p) => !chosenOnes.includes(p));
+			if (!left.length) break;
+			const none = chosenOnes.length ? done : "None of these";
+			const said = await ctx.ui.select(chosenOnes.length ? "Another picture from that page?" : "Pictures on that page. Which one?",
+				[...(chosenOnes.length ? [none] : []), ...left.map((p) => p.label), ...(chosenOnes.length ? [] : [none])]);
+			const hit = left.find((p) => p.label === said);
+			if (!hit) break;
+			chosenOnes.push(hit);
+		}
+		return chosenOnes;
+	};
+
+	// Pictures without a command: a dropped or pasted path, pi's file for a pasted picture, a link.
+	pi.on("input", async (event: any, ctx) => {
+		if (event.source === "extension" || !chosen(ctx)) return { action: "continue" };
+		const typed: string = event.text ?? "";
+		let found = findInText(typed);
+		if (typed.length > MOST_TYPED) found = found.filter((f) => !f.url);
+		found = found.filter((f) => !(f.url && prepared.includes(f.url)));
+		if (!found.length && !event.images?.length) return { action: "continue" };
+
+		const say = (text: string, kind: "info" | "warning" = "info") => { if (ctx.hasUI) ctx.ui.notify(text, kind); };
+		const got: { name: string; bytes: Buffer; mimeType: string }[] = [];
+		const used: { typed: string; names: string[] }[] = [];
+		const add = (bytes: Buffer, mimeType: string, from: string): string => {
+			let name = pictureName(from, mimeType);
+			for (let i = 2; got.some((g) => g.name === name); i++) name = pictureName(`${pictureName(from, mimeType).replace(/\.\w+$/, "")}-${i}`, mimeType);
+			got.push({ name, bytes, mimeType });
+			return name;
+		};
+		let links = 0, failed = false;
+		for (const f of found) {
+			if (got.length >= MOST_ATTACHED) { say(`Only ${MOST_ATTACHED} pictures go with one message.`, "warning"); break; }
+			try {
+				if (f.path) {
+					const p = readPicture(f.path);
+					used.push({ typed: f.typed, names: [add(p.bytes, p.mimeType, f.path)] });
+					continue;
+				}
+				if (++links > MOST_LINKS) continue;
+				say(`Looking at ${f.url}`);
+				const page = await fetchLink(f.url!);
+				const kind = photoKind(page.bytes);
+				if (kind) {
+					used.push({ typed: f.typed, names: [add(page.bytes, kind, new URL(page.url).pathname)] });
+				} else if (page.type.includes("html")) {
+					const list = picturesOnPage(page.bytes.toString("utf8"), page.url);
+					if (!list.length) throw new Error("No pictures were found on that page. Open it in your browser, save the picture, and drop it here.");
+					if (!ctx.hasUI) continue;
+					const names: string[] = [];
+					for (const one of await pick(ctx, list, MOST_ATTACHED - got.length)) {
+						try {
+							const pic = await fetchLink(one.url), mime = photoKind(pic.bytes);
+							if (!mime) throw new Error("That is not a PNG, JPG or WebP picture.");
+							names.push(add(pic.bytes, mime, new URL(pic.url).pathname));
+						} catch (e: any) { failed = true; say(`${one.label}: ${e.message}`, "warning"); }
+					}
+					if (names.length) used.push({ typed: f.typed, names });
+					else failed = true;
+				} else throw new Error("That link is not a PNG, JPG or WebP picture.");
+			} catch (e: any) {
+				failed = true;
+				say(e.message, "warning");
+			}
+		}
+
+		let rest = typed;
+		for (const f of found) rest = rest.replace(f.typed, "");
+		const back = () => { if (ctx.hasUI) ctx.ui.setEditorText?.(typed); return { action: "handled" as const }; };
+		if (!got.length && !event.images?.length) return failed && !rest.trim() ? back() : { action: "continue" };
+
+		const see = await withPictures(ctx);
+		if (see === null) return back();
+		for (const g of got) keep(g.name, g.bytes);
+		const names = got.map((g) => `"${g.name}"`).join(", ");
+		let text = typed;
+		for (const u of used) text = text.replace(u.typed, () => u.names.map((n) => `"${n}"`).join(", "));
+		if (got.length) {
+			const note = `My photo${got.length > 1 ? "s are" : " is"} saved as ${names}.${see ? "" : " You cannot see it."}`;
+			text = rest.trim() ? `${text}\n\n(${note})` : `${note} What can we make of ${got.length > 1 ? "them" : "it"} for the game?`;
+			say(see ? `Attached: ${got.map((g) => g.name).join(", ")}. It goes to ${chosen(ctx)?.provider}, the AI you signed in with, and nobody else.`
+				: `Saved as ${names}, but only your words are sent.`);
+		}
+		const images = [...(event.images ?? []), ...got.map((g) => ({ type: "image" as const, data: g.bytes.toString("base64"), mimeType: g.mimeType }))];
+		return { action: "transform", text, images: see ? images : [] };
 	});
 
 	// Another model: say what it can do, and offer the switch back.
@@ -421,18 +599,15 @@ export default function (pi: ExtensionAPI) {
 	pi.registerCommand("photo", {
 		description: "Show the AI a photo of yours",
 		handler: async (args, ctx) => {
-			const model: any = ctx.model;
 			if (!signedIn(ctx)) return;
-			if (!model.input?.includes("image")) {
-				return ctx.ui.notify("The AI you picked cannot see pictures. Pick another with /model, or tell me in words what is on it.", "warning");
-			}
 			try {
 				const photo = takePhoto(args ?? "");
-				ctx.ui.notify(`Copied as ${photo.name}. It goes to ${model.provider}, the AI you signed in with, and nobody else.`, "info");
-				pi.sendUserMessage([
-					{ type: "text", text: `My photo is saved as "${photo.name}". ${photo.words || "What do you see, and what can we make of it for the game?"}` },
-					{ type: "image", data: photo.data, mimeType: photo.mimeType },
-				] as any);
+				const see = await withPictures(ctx);
+				if (see === null) return;
+				ctx.ui.notify(see ? `Copied as ${photo.name}. It goes to ${chosen(ctx)?.provider}, the AI you signed in with, and nobody else.`
+					: `Copied as ${photo.name}, but only your words are sent.`, "info");
+				const text = `My photo is saved as "${photo.name}".${see ? "" : " You cannot see it."} ${photo.words || "What do you see, and what can we make of it for the game?"}`;
+				pi.sendUserMessage([{ type: "text", text }, ...(see ? [{ type: "image", data: photo.data, mimeType: photo.mimeType }] : [])] as any);
 			} catch (e: any) {
 				ctx.ui.notify(e.message, "warning");
 			}
@@ -475,7 +650,7 @@ export default function (pi: ExtensionAPI) {
 				`AI service: ${service}`,
 				`Model: ${m.name ?? m.id}${m.name && m.id && m.name !== m.id ? ` (${m.id})` : ""}`,
 				canDo(m),
-				`This talk so far: ${money(talk.cost)}`,
+				`This talk so far: ${soFar(ctx, m).cost}${soFar(ctx, m).tokens ? ` (${soFar(ctx, m).tokens} tokens)` : ""}`,
 				"Change it: /model for another model, /login for another service.",
 				`Remove the key of ${service}: /account remove`,
 			].join("\n"), "info");
@@ -505,6 +680,9 @@ export default function (pi: ExtensionAPI) {
 					"  /fix [what]      find out why something crashes",
 					"  /photo <file>    show me a photo; it goes to the AI you signed in with, nobody else",
 					"  /drafts          list your drafts",
+					"Pictures: drop a file on the window, paste one with alt+v, or paste a link.",
+					"  A link to a page lists its pictures and you pick.",
+					`Keys: ${PARAGRAPH_KEY} deletes the paragraph the cursor is in (ctrl+z brings it back).`,
 					"  /check           show which tools I have",
 					"  /login           choose a model and sign in (kept in Overtime's folder)",
 					"  /test            one short question, to see that it works",

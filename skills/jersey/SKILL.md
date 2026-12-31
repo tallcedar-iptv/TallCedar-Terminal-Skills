@@ -59,6 +59,10 @@ Measured on Nashville's home Adidas jersey (2048). Other jerseys differ: zoom in
 A small logo on `_color` comes back the same way: a clipPath round it and a filter that drops the old cloth.
 The corners keep their old colour (on Nashville one is gold). If the jersey changes colour, tell the player it may show.
 
+Overtime **can add** a jersey, not only change one: in Tools, Drafts, "Put it in the game…" on the finished draft offers
+"Add as a new jersey" (an unused jersey of the game, put on a team in the open roster; then the player saves) or "Swap one
+that is in the game". Tell the player both. Never say a new jersey cannot be added.
+
 ## Done when
 - The two round corners below and the collar band are the original's.
 - Both sheets carry the same design, and only `_color` has the logos.

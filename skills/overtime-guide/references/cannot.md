@@ -2,6 +2,8 @@
 
 Say so plainly. The third column is from Overtime's own README or notes for the version in the skill's first lines.
 
+Overtime CAN add a jersey (0.2.0). Do not say it cannot: the steps are under "Add a new jersey" in `tasks.md`.
+
 | The player wants | Answer | What comes closest |
 |---|---|---|
 | The game itself, or its 1.60 update, downloaded | It never downloads game files. The player brings their own | Suite, Game installs an update file they already have |

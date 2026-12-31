@@ -63,6 +63,8 @@ helper can go on from it. To find the designs again: `read_jersey_design()`.
    `finish_jersey_design` again and name the newest drafts.
 10. **Hand over.** List the draft names. "Overtime, Tools, Drafts: look at each picture, untick what you do not want, and
     press Use." The player can open each jersey design in Overtime's Jersey Studio and change it by hand.
+    To have a jersey as a new one and keep the team's own, they press "Put it in the game…" on its draft and pick "Add as a
+    new jersey": Overtime can add a jersey.
 
 ## Checks: write each result in Set notes as pass, fail or not checked
 | Check | How |

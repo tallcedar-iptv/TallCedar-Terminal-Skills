@@ -59,6 +59,9 @@ the jersey, its logos, the lettering, pants, socks, helmet and gloves together.
 8. `finish_jersey_design(name=..., look=<the look whose colours you filled in>)`, then `check_design` on the draft it names. Read `left_out` to the player.
 9. **Hand over**: the 3D pictures, the draft's name, and three short lists: the same as the photo, not the same, not possible. The player judges.
 
+At hand over also say: "Put it in the game…" on the draft offers "Add as a new jersey" (Overtime can add a jersey) or "Swap
+one that is in the game".
+
 ## The form
 ```
 Main cloth:            Second colour:         Third colour:        (hex, from the evenly lit photo)

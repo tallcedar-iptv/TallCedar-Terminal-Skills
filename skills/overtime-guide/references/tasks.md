@@ -33,6 +33,15 @@ Lines: pick a place, pick a player for it, **Apply**, **Save**. **Fill from Dail
 2. **Replace** beside one of its pictures, then pick your picture. **Restore** puts the old one back.
 3. A jersey on no team's list is under **Unused**; **Add to a team...** puts it on a team's list in the open roster. Then save.
 
+## Add a new jersey
+Yes, Overtime can: the game has jerseys that no team uses, and a design can go into one.
+1. You need a draft with a jersey (from the Jersey Studio or from an AI helper) and a roster open.
+2. **Tools**, **Drafts**: **Put it in the game…** on that draft, then **Add as a new jersey**. **Read the jerseys** first, if it asks.
+3. Pick the name, the team and an unused jersey, press **Check it**, then **Add it to the game**. The game must be closed.
+4. **Save** the roster to keep the jersey on the team. A Franchise already started keeps its own list.
+
+No team's own jersey changes. An unused jersey of another make, or of an older kind of kit, is refused.
+
 ## A center ice logo
 Suite, Center Ice: pick the team, **From file…**, then **Use this picture**. The game must be closed.
 
