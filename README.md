@@ -6,7 +6,7 @@ An optional AI helper for [Overtime NHL 24](https://github.com/tallcedar-iptv/Ov
 
 ## First-time setup
 
-You don't need to download anything from this page. You need Overtime 0.2.0 or newer, [Node.js](https://nodejs.org), and an account with an AI service, which may cost money.
+You don't need to download anything from this page. You need Overtime 0.2.1 or newer, [Node.js](https://nodejs.org), and an account with an AI service, which may cost money.
 
 1. In Overtime, open **Tools**, **Assistant**, and choose **TallCedar terminal**.
 2. If pi (the program it runs on) is missing, press **Get pi**.

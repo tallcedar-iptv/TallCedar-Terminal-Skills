@@ -1,4 +1,4 @@
-Made by `_tools/app_pages.py` from Overtime 0.2.0. Do not edit by hand; make it again.
+Made by `_tools/app_pages.py` from Overtime 0.2.1. Do not edit by hand; make it again.
 
 # Shell
 
@@ -6,7 +6,7 @@ Made by `_tools/app_pages.py` from Overtime 0.2.0. Do not edit by hand; make it 
 |---|---|---|
 | Logs header button | Icon + "Logs", title "Every log in one place" | Tools menu on every page (Options) > Logs |
 | About header button | "About", opens the About window | Tools menu on every page (Options) > About |
-| Play NHL 24 button | `play.text`, default "Play NHL 24"; green/ready when play.can, grey and disabled otherwise, title `play.why`; shows a progress fill when `play.progress` is a number | Header on every page (also Home) |
+| Play NHL 24 button | `play.text`, default "Play NHL 24"; a large teal block when play.can, faded and disabled otherwise, title `play.why`; progress fill when `play.progress` is a number | Header on every page (also Home) |
 | L1 keycap | PS4 "L1" keycap button, title "Ctrl+Page Up", goes to previous tab | Bottom tab shelf left glyph (also Help bar Tabs) |
 | Setup tab | "Setup", title "Ctrl+1"; active tab shown red-orange with sliding bar | Bottom tab shelf, label Settings |
 | Patch tab | "Patch", title "Ctrl+2"; active tab shown red-orange with sliding bar | Bottom tab shelf |
@@ -22,13 +22,15 @@ Made by `_tools/app_pages.py` from Overtime 0.2.0. Do not edit by hand; make it 
 | Save mode segmented control | Choices from `s.modes` (e.g. update / new, each with disabled and title), value `s.mode`, disabled while `s.busy` | Window: My edits > Save as (opened from My edits) |
 | New roster name field | Condition `s.mode === 'new'`: text input value `s.name`, placeholder "Name of the new roster", disabled while busy | Window: My edits > Save as New |
 | Save button | Primary button `s.button.text`, disabled when `!s.button.enabled` or busy, title "Ctrl+S"; also Ctrl+S on team tabs (sends any typed card draft) | Save bar white Save (Square saves) |
-| Update check button (HelpBar) | "Checking…" when busy else "Check for updates", disabled while busy or `!u.can_check`; shown when no update install or cancel is pending | Header Check for updates button |
-| Update to {latest} button (HelpBar) | Condition `u.can_install` and not `u.can_cancel`: primary "Update to {u.latest}", disabled while busy; title "Downloads the newer app from {u.repo} and starts it again. ... | Header Update to {latest} button |
-| Update cancel button (HelpBar) | Condition `u.can_cancel`: "Cancel" while an update is downloading/cancelling | Header Cancel button |
+| Update check button (HelpBar) | "Share Check for updates" in the bottom bar (Xbox: View); the pad's Share button does it on any page, not while a window is open | Bottom bar key hint and Share on every page; About has the button |
+| Update to {latest} button (HelpBar) | "Version {latest} is out." with Install update, on Home under Worth doing now; also About | Home > Worth doing now; About |
+| Update cancel button (HelpBar) | "Cancel" while an update is downloading | Tools menu > About |
 | Enter action hint | "✕ / Enter {enter label}" from the active tab's `enter(slice)` while ready and not busy, title "✕ or Enter"; click runs the tab's Enter action | Bottom bar key hint (Enter) |
 | Back key hint | "○ Back" shown when details are open, title "Esc"; click closes Details | Bottom bar key hint (Circle Back) |
 | Details key hint | "D Details" or "D Hide details", title "D"; click toggles Details | Bottom bar key hint (D Details / Hide details) |
 | Alt+Up / Alt+Down team shortcut | Keyboard shortcut on team tabs: picks previous/next team; no visible hint in the frame | Team pages, previous/next team |
+| Play key hint and L3+R3 | "L3+R3 Play" in the bottom bar (Xbox: LS+RS). Both sticks pressed together start the game from any page through the same gate as the Play button (says why when it ... | bottom bar on every page |
+| TallCedar Terminal | "TallCedar Terminal" (opens it) or "Get TallCedar Terminal" (opens the Assistant window) | Tools menu on every page |
 | Home tab | "Home", title "Ctrl+1"; active tab teal; first tab | bottom tab shelf |
 
 # Window: About
@@ -46,7 +48,7 @@ Made by `_tools/app_pages.py` from Overtime 0.2.0. Do not edit by hand; make it 
 
 | Control | What it says or does | Where |
 |---|---|---|
-| Which helper | TallCedar terminal / Claude Code / pi, and whether it is on this PC | Tools menu on every page > Assistant |
+| Which helper | TallCedar terminal / Claude Code / pi, and whether it is on this PC | Tools menu on every page > Assistant setup |
 | Copy the line | "Copy the line": the one line that connects the picked helper | same window |
 | Test | "Test": starts the bridge and says "It answers", or that it did not | same window |
 | Download, Download again | "Download": gets the TallCedar terminal from GitHub; the exe does not carry it | same window (0.2.0) |

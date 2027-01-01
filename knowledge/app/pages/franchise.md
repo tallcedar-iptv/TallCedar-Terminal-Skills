@@ -1,4 +1,4 @@
-Made by `_tools/app_pages.py` from Overtime 0.2.0. Do not edit by hand; make it again.
+Made by `_tools/app_pages.py` from Overtime 0.2.1. Do not edit by hand; make it again.
 
 # Page: Roster - Franchise view
 
@@ -11,7 +11,7 @@ Made by `_tools/app_pages.py` from Overtime 0.2.0. Do not edit by hand; make it 
 | Changes not saved yet region (loaded and changes exist) | region aria-label "Changes not saved yet": heading "Changes not saved yet" + count, one row per changed player (name, what changed, Undo) | Franchise changes block |
 | Button "Undo" (per change) | ghost; drops that pending change; disabled while busy | Franchise changes block Undo |
 | Button "Save as a copy..." (in the changes header) | primary; title "Save these changes into a new Franchise save"; disabled while busy; opens the Save as a copy window | Franchise changes header Save as a copy... |
-| Button "Change..." | title "Change this player's contract years, amount or rights in a new copy"; disabled while busy or no player picked; opens the Change player window | Franchise change row Change... |
+| Button "Change..." | title "Change this player's contract years, amount or rights in a new copy"; disabled while busy or no player picked; opens the Change player window | Card beside the rows: Change contract... |
 | Search box | input placeholder "Find a player in any club", aria-label "Find a player in any club"; Enter / ArrowDown flush and focus the list; Escape clears | Franchise white search box |
 | Scope switch (only when no search query) | Segmented "Club" / "Prospects" / "Rights" (titles "This club's current players" / "Drafted by this club, not on its roster" / "Players whose rights this club holds") | Franchise search row scope choices |
 | Franchise players table | virtual table; columns Player, Club ("Club now" in Prospects / Rights), Draft, Age, OVR, Contract, Years; sortable headers; row click picks; Enter opens Change player | Franchise table |

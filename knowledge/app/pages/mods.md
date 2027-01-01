@@ -1,4 +1,4 @@
-Made by `_tools/app_pages.py` from Overtime 0.2.0. Do not edit by hand; make it again.
+Made by `_tools/app_pages.py` from Overtime 0.2.1. Do not edit by hand; make it again.
 
 # Window: Putback notice
 
@@ -13,6 +13,11 @@ Made by `_tools/app_pages.py` from Overtime 0.2.0. Do not edit by hand; make it 
 
 | Control | What it says or does | Where |
 |---|---|---|
+| Add from link (0.2.1) | Primary; opens a window with the link field, an optional SHA-256 and the known packages | Mods page |
+| Pause (0.2.1) | Shown while the file is coming in | Mods page |
+| Resume (0.2.1) | Shown after Pause or a broken connection | Mods page |
+| Cancel / Choose another (0.2.1) | Stops the download and forgets it | Mods page |
+| Use this package (0.2.1) | Shown when the file is complete; disabled when a pasted SHA-256 does not match | Mods page |
 | Package file field | Label "Package file"; picked path, or "No mod package picked yet." when none | Mods page (second look) |
 | Choose mod package… | Primary button, title "Pick the .cimspkg file you downloaded from your own files"; disabled when cannot pick. Opens the typed-path row after a pick | Mods page (second look) |
 | Typed path field | Shown only after Choose mod package returns a file type, until Close; placeholder and aria-label "Full path to the .cimspkg file" | Mods page (second look) |

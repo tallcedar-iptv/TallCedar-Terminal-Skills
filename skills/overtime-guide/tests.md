@@ -1,11 +1,11 @@
 # Twenty questions with their right answers
 
-Checked by reading each route by hand against 0.2.0. **Not asked of a fresh agent yet**; the goal is 18 of 20.
+Checked by reading each route by hand against 0.2.1. **Not asked of a fresh agent yet**; the goal is 18 of 20.
 
 | # | Player says | Right answer |
 |---|---|---|
-| 1 | "Where do I update my rosters?" | Patch, **Update & save**. Then load the roster in the game |
-| 2 | "How do I get next year's draft class in?" | Patch, **Enable prospects update**, **Check prospects**, **Apply**, **Save**, new Franchise |
+| 1 | "Where do I update my rosters?" | Patch, **Update all**. Then load the roster in the game |
+| 2 | "How do I get next year's draft class in?" | Patch, **Prospects** ticked, **Update all**, new Franchise |
 | 3 | "Where do I add a jersey?" | Overtime can. A draft with a jersey: Tools, Drafts, **Put it in the game…**, **Add as a new jersey**. A jersey already under **Unused**: **Add to a team...** |
 | 4 | "Can you give me the Leafs' new goalie photo?" | It cannot: photos are not edited |
 | 5 | "How do I put McDavid on another line?" | Lines, pick the place, pick him, **Apply**, **Save** |

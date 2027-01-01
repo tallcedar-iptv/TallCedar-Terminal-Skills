@@ -7,13 +7,13 @@ page holds the rarer things, Logs and About. Names in bold are on the screen.
 **Play NHL 24**, at the top of every page. If it is grey, Settings says what is missing.
 
 ## Today's rosters
-1. Patch: **Update & save** does all of it: it checks, applies the ticked changes and saves the roster.
-2. To look first: **Update**, then **Apply** the changes, then **Save**.
+1. Patch: **Update all** does all of it: roster, ratings, ages and prospects, one backup, one save. With a card unticked it says **Update selected**.
+2. To look first: **Tools**, **Check first**. Nothing is saved; **View changes** on a card shows them.
 3. In the game: Customize, Customize Rosters, load the roster. A Franchise that already runs keeps its own players: start a new one.
 
 ## Real draft prospects
-1. Patch: turn on **Enable prospects update**, press **Check prospects**.
-2. **Apply** the changes, then **Save**. Load the roster in the game and start a new Franchise from it.
+1. Patch: leave the **Prospects** card ticked and press **Update all**.
+2. Load the roster in the game and start a new Franchise from it.
 
 ## Change a player
 1. Roster: pick the team, pick the player. The card is on the right.

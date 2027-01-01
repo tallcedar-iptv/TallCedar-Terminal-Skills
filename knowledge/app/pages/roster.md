@@ -1,4 +1,4 @@
-Made by `_tools/app_pages.py` from Overtime 0.2.0. Do not edit by hand; make it again.
+Made by `_tools/app_pages.py` from Overtime 0.2.1. Do not edit by hand; make it again.
 
 # Page: Roster
 
@@ -7,7 +7,7 @@ Made by `_tools/app_pages.py` from Overtime 0.2.0. Do not edit by hand; make it 
 | Mode switch | Segmented "Roster" / "Franchise" (titles "The open roster" / "Look at a Franchise save"); when Franchise is picked the Franchise view is shown instead of the roster below | Page bar subpages (Roster / Franchise) |
 | Button "Go to Setup" (only in the empty state, when not loaded and not busy) | "Go to Setup" opens the Setup tab | Roster empty state, Go to Settings |
 | Search box | input placeholder "Find a player", aria-label "Find a player"; focus warms the search; typing searches; Enter / ArrowDown flush and focus the list; Escape clears | Roster white search box (Triangle focuses it) |
-| Scope switch | Segmented "Team" / "League" / "All" (titles "The team's players" / "Every player of this league" / "Every player of the roster"); searches again in the new scope | Roster page bar R2 Show dropdown (This team / This league / Everyone) |
+| Scope switch | Segmented "Team" / "League" / "All" (titles "The team's players" / "Every player of this league" / "Every player of the roster"); searches again in the new scope | Three buttons above the list (This team / This league / Everyone) |
 | Button "New player..." | title "Make a new player for any club or the free agents"; opens the New player window; disabled while busy | Roster search row New player... raised button |
 | Button "Check roster..." | title "What is wrong in this roster, and what the game accepts but looks odd"; opens the Check roster window; disabled while busy | Roster > Tools > Check roster... |
 | Button "Utah colours" | title "Writes the Utah Mammoth team colours into this roster. It is one edit: Undo takes it back. Press Save to keep it."; disabled while busy | Roster > Tools > Utah colours |
@@ -47,6 +47,7 @@ Made by `_tools/app_pages.py` from Overtime 0.2.0. Do not edit by hand; make it 
 | Button "Apply" | primary; disabled while busy, working, or nothing is typed; title "Something typed is wrong: it is marked red" when wrong; Enter in an input also applies | Roster card raised Apply button |
 | Button "Undo my edit" | disabled while busy, working, or nothing to undo; title "Forget what you typed" when dirty, else c.undo_label ("Take back: <message>") or "Nothing on this card was ... | Roster card quiet Undo my edit |
 | Help bar Enter action (only while the card has typed changes and is not busy) | key hint "✕ / Enter Apply"; runs the card's apply | Bottom bar Enter action (Save stays Square) |
+| Button "Edit" / "Close edit" | The card opens read only; Edit opens the boxes, Close edit returns. A field with a problem opens it by itself; typed and not applied values are named on the closed card | player card foot (0.2.1) |
 
 # Window: Move / trade
 
@@ -128,3 +129,4 @@ Made by `_tools/app_pages.py` from Overtime 0.2.0. Do not edit by hand; make it 
 | Changes list | ul of "<player>: <what changes>" per change; last item "and <N> more players" when changes_count is above the rows shown |  |
 | Apply button | kind pick; label "Change <N> player(s)" or "Nothing to change"; disabled while busy or with no changes | Same window |
 | Button "Cancel" | calls close (also on Escape or clicking beside); drops the preview | Same window |
+| Sort by | Franchise rows ordered by Name, Position, Team, Overall, Draft, Age, Contract or Years (also a press on a column heading) | Roster > Tools > Sort by (0.2.1) |

@@ -1,6 +1,6 @@
 # What Overtime says when the game closes or will not start
 
-Made by `_tools/app_messages.py` from Overtime 0.2.0's `launch.py`. Do not edit by hand; make it again.
+Made by `_tools/app_messages.py` from Overtime 0.2.1's `launch.py`. Do not edit by hand; make it again.
 
 ## When NHL 24 closes
 Overtime says: "NHL 24 closed after <time>: <why> (code <code>)." Or, when it closed in its first seconds with no

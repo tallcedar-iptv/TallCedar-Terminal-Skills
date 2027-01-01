@@ -1,4 +1,4 @@
-Made by `_tools/app_pages.py` from Overtime 0.2.0. Do not edit by hand; make it again.
+Made by `_tools/app_pages.py` from Overtime 0.2.1. Do not edit by hand; make it again.
 
 # Page: Settings
 
@@ -6,6 +6,8 @@ Made by `_tools/app_pages.py` from Overtime 0.2.0. Do not edit by hand; make it 
 |---|---|---|
 | Card 1 info "?" button | "?" help button (aria-label "More about this", title "Where is NHL 24?"); opens the popover | Settings > Game row title tooltips (no ? button) |
 | Find game... button | "Find game..." (primary when no game folder yet, ghost otherwise; title "Pick the folder with eboot.bin, or a build's folder"). In a browser with no folder picker it ... | Settings > Game, Find game... |
+| Copy saves and settings button | "Copy saves and settings across", on Home under Worth doing now while the `setup` slice has `move` | Home > Worth doing now |
+| Game builds rows | Settings > Game, the Game builds card: each build's version and state, Update, Cancel, Put the files back, Check builds, Versions and notes (what is new, versions, roll ... | Settings > Game > Game builds |
 | Download build button | "Download <build name>" per missing build (hilals, HajDEO); title explains newest release goes in the app folder, game not copied | Settings > Game, Download <build> |
 | Apply Utah update button | "Apply Utah update to all builds"; long title lists textures, 01.60 colours, hilals 01.00 exe swap and backup, rosters untouched | Settings > Game, Apply Utah update to all builds |
 | Restore stock Utah files button | "Restore stock Utah files"; disabled when nothing installed and no colours applied; title explains undo through Suite backups, exe not restored | Settings > Game > Tools > Restore stock Utah files |
@@ -25,7 +27,7 @@ Made by `_tools/app_pages.py` from Overtime 0.2.0. Do not edit by hand; make it 
 | V-Sync switch | "V-Sync" inside the Display row; title varies: "Frame generation keeps V-Sync off" / "Present mode is Immediate (Game settings): frames can tear" / "On: no tearing, a ... | Settings > Picture, V-Sync |
 | Frame generation control | Shown only while the file has it on; label "Experimental frame generation (2x)" with the multiple in use; note says it is no longer offered and that V-Sync comes back, ... | Settings > Performance, Experimental frame generation |
 | Frame rate control | Shown when the build has frame rate; label "Frame rate"; segmented of rates from Python (e.g. "60 FPS"); above 60 a note: "NHL 24 is made for 60: a higher limit gives ... | Settings > Performance, Frame rate |
-| Cutscenes and menus control | Label "Cutscenes and menus"; "Full speed" or "Steady 30, as on the console" ("Half the limit (N)" at another limit); one note on what happens | Settings > Performance, new row Cutscenes and menus |
+| Cutscenes and menus control | Label "Cutscenes and menus"; "Full speed" or "Steady 30, as on the console" ("Half the limit (N)" at another limit), plus "Automatic" only in the Tallcedar-native build ... | Settings > Performance, new row Cutscenes and menus |
 | Upscaler control | Label "Upscaler"; segmented of upscalers from Python (DLSS option disabled with its reason as title) | Settings > Picture, Upscaler |
 | DLSS quality control | Shown when DLSS is on; label "DLSS quality"; segmented of qualities from Python | Settings > Picture, DLSS quality |
 | Sharpness control | Shown for FSR/DLSS; label "Sharpness"; slider 0-1000 shown as "<n> %", written when let go; disabled when ReShade sharpening is on; note "ReShade does the sharpening ... | Settings > Picture, Sharpness |
